@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Download, Menu, X } from 'lucide-react';
 import { ResumeRecord, SiteSettings } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const NAV_ITEMS = [
   { href: '/projects', label: 'Projects' },
@@ -28,6 +29,11 @@ export function Navbar({
   const [atTop, setAtTop] = useState(true);
   const [hidden, setHidden] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [menuOrigin, setMenuOrigin] = useState<{ x: string; y: string }>({
+    x: 'calc(100% - 40px)',
+    y: '36px'
+  });
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
@@ -50,6 +56,17 @@ export function Navbar({
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const openMenu = () => {
+    if (menuBtnRef.current) {
+      const rect = menuBtnRef.current.getBoundingClientRect();
+      setMenuOrigin({
+        x: `${Math.round(rect.left + rect.width / 2)}px`,
+        y: `${Math.round(rect.top + rect.height / 2)}px`
+      });
+    }
+    setOpen(true);
+  };
 
   const resumeHref = activeResume ? resolveMediaUrl(activeResume.url) : '/resume';
   const resumeExternal = Boolean(activeResume?.url);
@@ -111,6 +128,7 @@ export function Navbar({
           </nav>
 
           <div className="nav-actions">
+            <ThemeToggle />
             {settings.resumeDownloadEnabled && (
               <Link
                 href={resumeHref}
@@ -129,6 +147,7 @@ export function Navbar({
           </div>
 
           <div className="mobile-controls">
+            <ThemeToggle />
             {settings.resumeDownloadEnabled && (
               <Link
                 href={resumeHref}
@@ -141,10 +160,11 @@ export function Navbar({
               </Link>
             )}
             <button
+              ref={menuBtnRef}
               type="button"
               className="icon-circle-btn"
               aria-label="Open menu"
-              onClick={() => setOpen(true)}
+              onClick={openMenu}
             >
               <Menu size={18} />
             </button>
@@ -152,49 +172,79 @@ export function Navbar({
         </div>
       </header>
 
-      {open && (
-        <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <div className="nav-bar">
-            <Link href="/" className="brand-link" onClick={() => setOpen(false)}>
-              <span className="brand-mark">{settings.brandInitials || 'GV'}</span>
-              <span>{settings.name}</span>
-            </Link>
-            <button
-              type="button"
-              className="icon-circle-btn"
-              aria-label="Close menu"
-              onClick={() => setOpen(false)}
-            >
-              <X size={18} />
-            </button>
-          </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="mobile-drawer"
+            className="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            initial={
+              prefersReduced
+                ? { opacity: 0 }
+                : { clipPath: `circle(0px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 0.85 }
+            }
+            animate={
+              prefersReduced
+                ? { opacity: 1 }
+                : { clipPath: `circle(155% at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 1 }
+            }
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : { clipPath: `circle(0px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 0 }
+            }
+            transition={{ duration: prefersReduced ? 0.15 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="nav-bar">
+              <Link href="/" className="brand-link" onClick={() => setOpen(false)}>
+                <span className="brand-mark">{settings.brandInitials || 'GV'}</span>
+                <span>{settings.name}</span>
+              </Link>
+              <button
+                type="button"
+                className="icon-circle-btn"
+                aria-label="Close menu"
+                onClick={() => setOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-          <div className="mobile-drawer-links">
-            {[
-              { href: '/', label: 'Home' },
-              ...NAV_ITEMS,
-              { href: '/resume', label: 'Resume' },
-              { href: '/contact', label: 'Contact & Hire Me' }
-            ].map((item) => {
-              const isCurrent =
-                item.href === '/'
-                  ? pathname === '/'
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`mobile-drawer-link${isCurrent ? ' active' : ''}`}
-                  onClick={() => setOpen(false)}
-                >
-                  <span>{item.label}</span>
-                  <ArrowRight size={16} />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
+            <div className="mobile-drawer-links">
+              {[
+                { href: '/', label: 'Home' },
+                ...NAV_ITEMS,
+                { href: '/resume', label: 'Resume' },
+                { href: '/contact', label: 'Contact & Hire Me' }
+              ].map((item, idx) => {
+                const isCurrent =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <motion.div
+                    key={item.href}
+                    initial={prefersReduced ? false : { opacity: 0, x: 18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.24, delay: prefersReduced ? 0 : 0.05 + idx * 0.035 }}
+                  >
+                    <Link
+                      href={item.href}
+                      className={`mobile-drawer-link${isCurrent ? ' active' : ''}`}
+                      onClick={() => setOpen(false)}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight size={16} />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

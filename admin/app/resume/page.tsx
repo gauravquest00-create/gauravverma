@@ -47,15 +47,23 @@ export default function ResumeManagerPage() {
 
   return (
     <AdminShell>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
-        <div>
+      <div className="admin-card-head" style={{ marginBottom: 18 }}>
+        <div style={{ minWidth: 0 }}>
           <h1 style={{ fontSize: 24, fontWeight: 700 }}>Resume Manager</h1>
-          <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>Upload PDF versions, preview details, and control the active public resume</p>
+          <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
+            Upload PDF versions, preview details, and control the active public resume
+          </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input className="input mono" style={{ width: 140 }} value={version} onChange={(e) => setVersion(e.target.value)} placeholder="Version" />
-          <label className="btn btn-primary" style={{ cursor: 'pointer' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', maxWidth: '100%' }}>
+          <input
+            className="input mono"
+            style={{ width: 140, minWidth: 0 }}
+            value={version}
+            onChange={(e) => setVersion(e.target.value)}
+            placeholder="Version"
+          />
+          <label className="btn btn-primary" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
             <Upload size={15} /> {uploading ? 'Uploading...' : 'Upload PDF'}
             <input
               type="file"
@@ -74,18 +82,19 @@ export default function ResumeManagerPage() {
         {resumes.map((r) => {
           const url = resolveMediaUrl(r.url);
           return (
-            <div key={r._id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Link href={`/resume/${r._id}`} style={{ fontWeight: 700 }}>{r.title}</Link>
+            <div key={r._id} className="card admin-resume-row">
+              <div className="admin-resume-meta">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <Link href={`/resume/${r._id}`} style={{ fontWeight: 700 }}>
+                    {r.title}
+                  </Link>
                   <span className="badge">{r.version}</span>
                   {r.isActive && <span className="badge live">Active</span>}
                 </div>
-                <div className="mono" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-                  {r.fileName}
-                </div>
+                <div className="mono admin-resume-filename">{r.fileName}</div>
               </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+
+              <div className="admin-resume-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <Link href={`/resume/${r._id}`} className="btn btn-primary">
                   <Eye size={14} /> Details
                 </Link>

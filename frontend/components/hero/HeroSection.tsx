@@ -1,7 +1,8 @@
 'use client';
 
+import { useRef, MouseEvent } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { ArrowDown, Download, ExternalLink, Github } from 'lucide-react';
 import { ResumeRecord, SiteSettings } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api';
@@ -30,9 +31,29 @@ export function HeroSection({
   activeResume?: ResumeRecord | null;
 }) {
   const prefersReduced = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const avatarUrl = resolveMediaUrl(settings.profileImage);
   const resumeHref = activeResume?.url ? resolveMediaUrl(activeResume.url) : '/resume';
   const resumeExternal = Boolean(activeResume?.url);
+
+  const rotateX = useMotionValue(0);
+  const rotateY = useMotionValue(0);
+  const smoothRotateX = useSpring(rotateX, { stiffness: 180, damping: 20, mass: 0.5 });
+  const smoothRotateY = useSpring(rotateY, { stiffness: 180, damping: 20, mass: 0.5 });
+
+  const handleTiltMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (prefersReduced || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    rotateY.set(px * 14);
+    rotateX.set(-py * 11);
+  };
+
+  const handleTiltLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
 
   const headline =
     settings.heroHeadline &&
@@ -44,9 +65,9 @@ export function HeroSection({
     <section className="hero-section">
       <div className="container hero-grid">
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
         >
           {settings.isAvailable && (
             <div className="status-pill">
@@ -129,39 +150,57 @@ export function HeroSection({
         </motion.div>
 
         <motion.div
+          ref={stageRef}
           className="hero-visual-stage"
+          onMouseMove={handleTiltMove}
+          onMouseLeave={handleTiltLeave}
           initial={prefersReduced ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          style={{ perspective: 1100 }}
         >
-          <div className="hero-orb" aria-hidden="true" />
-          <div className="hero-ring" aria-hidden="true" />
+          <motion.div
+            style={{
+              width: '100%',
+              height: '100%',
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              rotateX: smoothRotateX,
+              rotateY: smoothRotateY,
+              transformStyle: 'preserve-3d'
+            }}
+          >
+            <div className="hero-orb" aria-hidden="true" />
+            <div className="hero-ring" aria-hidden="true" />
 
-          <div className="floating-card-bg" aria-hidden="true">
-            <div style={{ display: 'flex', gap: 5, marginBottom: 12 }}>
-              <span style={{ width: 6, height: 6, borderRadius: 99, background: '#3B82F6' }} />
-              <span style={{ width: 6, height: 6, borderRadius: 99, background: '#10B981' }} />
-              <span style={{ width: 6, height: 6, borderRadius: 99, background: '#8B5CF6' }} />
+            <div className="floating-card-bg" aria-hidden="true" style={{ transform: 'translateZ(-18px)' }}>
+              <div style={{ display: 'flex', gap: 5, marginBottom: 12 }}>
+                <span style={{ width: 6, height: 6, borderRadius: 99, background: '#3B82F6' }} />
+                <span style={{ width: 6, height: 6, borderRadius: 99, background: '#10B981' }} />
+                <span style={{ width: 6, height: 6, borderRadius: 99, background: '#8B5CF6' }} />
+              </div>
+              <div style={{ height: 6, width: '70%', background: 'rgba(59,130,246,0.35)', borderRadius: 4, marginBottom: 8 }} />
+              <div style={{ height: 6, width: '48%', background: 'rgba(255,255,255,0.12)', borderRadius: 4, marginBottom: 18 }} />
+              <div style={{ height: 34, borderRadius: 8, background: 'linear-gradient(90deg, rgba(59,130,246,0.22), rgba(139,92,246,0.16))' }} />
             </div>
-            <div style={{ height: 6, width: '70%', background: 'rgba(59,130,246,0.35)', borderRadius: 4, marginBottom: 8 }} />
-            <div style={{ height: 6, width: '48%', background: 'rgba(255,255,255,0.12)', borderRadius: 4, marginBottom: 18 }} />
-            <div style={{ height: 34, borderRadius: 8, background: 'linear-gradient(90deg, rgba(59,130,246,0.22), rgba(139,92,246,0.16))' }} />
-          </div>
 
-          <div className="laptop-3d">
-            <div className="laptop-screen">
-              <div className="laptop-gv">{settings.brandInitials || 'GV'}</div>
-              <span className="mono" style={{ fontSize: 10, color: '#64748B', marginTop: 6 }}>
-                PRODUCTION SYSTEMS
-              </span>
+            <div className="laptop-3d" style={{ transform: 'translateZ(26px)' }}>
+              <div className="laptop-screen">
+                <div className="laptop-gv">{settings.brandInitials || 'GV'}</div>
+                <span className="mono" style={{ fontSize: 10, color: '#64748B', marginTop: 6 }}>
+                  PRODUCTION SYSTEMS
+                </span>
+              </div>
+              <div className="laptop-base" />
             </div>
-            <div className="laptop-base" />
-          </div>
 
-          <div className="floating-badge">
-            <span className="status-dot" />
-            <span className="mono">Build. Ship. Scale.</span>
-          </div>
+            <div className="floating-badge" style={{ transform: 'translateZ(42px)' }}>
+              <span className="status-dot" />
+              <span className="mono">Build. Ship. Scale.</span>
+            </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

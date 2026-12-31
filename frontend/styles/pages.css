@@ -364,3 +364,28 @@
     transform-origin: left center;
   }
 }
+
+
+/* Deduplicated sub-page navigation: Breadcrumb on desktop, Back button on mobile */
+.page-nav-bar .page-back-btn {
+  display: none;
+}
+
+.page-nav-bar .breadcrumb-trail {
+  display: flex;
+}
+
+@media (max-width: 640px) {
+  .page-nav-bar {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .page-nav-bar .page-back-btn {
+    display: inline-flex;
+  }
+  .page-nav-bar .breadcrumb-trail {
+    display: none;
+  }
+}

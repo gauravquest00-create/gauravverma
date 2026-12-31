@@ -120,7 +120,7 @@ export default function ProjectDetailAdminPage() {
         </div>
 
         <div className="card" style={{ display: 'grid', gap: 12 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="admin-card-head">
             <strong>Cover Media</strong>
             <label className="btn btn-primary" style={{ cursor: 'pointer', padding: '7px 12px', fontSize: 12.5 }}>
               <Upload size={14} /> {uploading ? 'Uploading...' : 'Upload / Replace Cover'}
@@ -150,7 +150,7 @@ export default function ProjectDetailAdminPage() {
       </div>
 
       <div className="card" style={{ marginBottom: 18 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <div className="admin-card-head" style={{ marginBottom: 12 }}>
           <strong>Project Gallery ({(project.galleryImages || []).length})</strong>
           <label className="btn" style={{ cursor: 'pointer', padding: '7px 12px', fontSize: 12.5 }}>
             <Upload size={14} /> Add Screenshot
@@ -182,7 +182,7 @@ export default function ProjectDetailAdminPage() {
       </div>
 
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <div className="admin-card-head" style={{ marginBottom: 12 }}>
           <strong>README Documentation Preview</strong>
           <Link href="/readme" className="btn" style={{ padding: '6px 12px', fontSize: 12.5 }}>Open README Editor</Link>
         </div>
