@@ -389,3 +389,64 @@
     display: none;
   }
 }
+
+
+/* README Modal Header & Mobile Close Button Fix */
+.readme-modal-head > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.readme-modal-head h3 {
+  overflow-wrap: anywhere;
+}
+
+.readme-jump-btn {
+  padding: 7px 13px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.readme-close-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  flex-shrink: 0;
+}
+
+/* Responsive Scrollable Markdown Tables (no mobile overflow/cramped columns) */
+.markdown-body {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.markdown-body table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13px;
+}
+
+.markdown-body th,
+.markdown-body td {
+  min-width: 130px;
+  white-space: normal;
+  vertical-align: top;
+}
+
+/* Reduce heavy GPU backdrop blur on mobile drawer for 60fps open/close */
+.mobile-drawer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(9, 9, 11, 0.985) !important;
+}
+
+[data-theme='light'] .mobile-drawer {
+  background: rgba(248, 250, 252, 0.985) !important;
+}

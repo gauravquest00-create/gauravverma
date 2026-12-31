@@ -557,3 +557,35 @@ button {
 [data-theme='light'] .mini-tech-dot:nth-child(2) {
   color: #0F172A !important;
 }
+
+
+/* Light Theme README Preview Modal & Table Contrast Fix */
+[data-theme='light'] .readme-modal-backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+[data-theme='light'] .readme-modal-panel {
+  background: #FFFFFF !important;
+  border-color: #CBD5E1 !important;
+  color: #0F172A !important;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24) !important;
+}
+
+[data-theme='light'] .readme-modal-head {
+  border-bottom-color: #E2E8F0 !important;
+}
+
+[data-theme='light'] .readme-modal-head h3 {
+  color: #0F172A !important;
+}
+
+[data-theme='light'] .markdown-body td {
+  border-color: #CBD5E1;
+  color: #334155;
+}
+
+[data-theme='light'] .markdown-body th {
+  border-color: #CBD5E1;
+  background: #F1F5F9;
+  color: #0F172A;
+}

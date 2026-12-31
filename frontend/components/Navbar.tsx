@@ -180,22 +180,14 @@ export function Navbar({
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
-            initial={
-              prefersReduced
-                ? { opacity: 0 }
-                : { clipPath: `circle(0px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 0.85 }
-            }
-            animate={
-              prefersReduced
-                ? { opacity: 1 }
-                : { clipPath: `circle(155% at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 1 }
-            }
-            exit={
-              prefersReduced
-                ? { opacity: 0 }
-                : { clipPath: `circle(0px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 0 }
-            }
-            transition={{ duration: prefersReduced ? 0.15 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              transformOrigin: `${menuOrigin.x} ${menuOrigin.y}`,
+              willChange: 'transform, opacity'
+            }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -12 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -10 }}
+            transition={{ duration: prefersReduced ? 0.12 : 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="nav-bar">
               <Link href="/" className="brand-link" onClick={() => setOpen(false)}>
@@ -228,7 +220,7 @@ export function Navbar({
                     key={item.href}
                     initial={prefersReduced ? false : { opacity: 0, x: 18 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.24, delay: prefersReduced ? 0 : 0.05 + idx * 0.035 }}
+                    transition={{ duration: 0.18, delay: prefersReduced ? 0 : 0.02 + idx * 0.02 }}
                   >
                     <Link
                       href={item.href}

@@ -87,16 +87,15 @@ export function ProjectActionBar({
                 {readme && (
                   <a
                     href="#readme-docs"
-                    className="btn-secondary"
-                    style={{ padding: '7px 14px', fontSize: 12.5 }}
+                    className="btn-secondary readme-jump-btn"
                     onClick={() => setPreviewOpen(false)}
                   >
-                    Jump to Full Section
+                    <span>Full Section</span>
                   </a>
                 )}
                 <button
                   type="button"
-                  className="icon-circle-btn"
+                  className="icon-circle-btn readme-close-btn"
                   aria-label="Close README preview"
                   onClick={() => setPreviewOpen(false)}
                 >

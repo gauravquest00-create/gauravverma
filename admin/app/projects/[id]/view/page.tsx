@@ -42,6 +42,16 @@ export default function ProjectDetailAdminPage() {
     }
   }
 
+  async function handleRemoveGalleryImage(urlToRemove: string) {
+    if (!project || !confirm('Remove this screenshot from the gallery?')) return;
+    const nextGallery = (project.galleryImages || []).filter((u: string) => u !== urlToRemove);
+    await apiRequest(`/projects/admin/${project._id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ ...project, galleryImages: nextGallery })
+    });
+    await load();
+  }
+
   async function toggleStatus(patch: { published?: boolean; featured?: boolean }) {
     if (!project) return;
     await apiRequest(`/projects/admin/${project._id}/status`, {
@@ -168,12 +178,39 @@ export default function ProjectDetailAdminPage() {
         {(project.galleryImages || []).length > 0 ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
             {project.galleryImages.map((url: string, idx: number) => (
-              <img
-                key={idx}
-                src={resolveMediaUrl(url)}
-                alt={`Screenshot ${idx + 1}`}
-                style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover', borderRadius: 10, border: '1px solid var(--border)' }}
-              />
+              <div
+                key={`${url}-${idx}`}
+                style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border)' }}
+              >
+                <img
+                  src={resolveMediaUrl(url)}
+                  alt={`Screenshot ${idx + 1}`}
+                  style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover', display: 'block' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveGalleryImage(url)}
+                  aria-label="Remove screenshot"
+                  title="Remove screenshot"
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                    width: 30,
+                    height: 30,
+                    borderRadius: 8,
+                    border: '1px solid rgba(239, 68, 68, 0.6)',
+                    background: 'rgba(15, 15, 20, 0.85)',
+                    color: '#FCA5A5',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
             ))}
           </div>
         ) : (
