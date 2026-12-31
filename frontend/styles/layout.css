@@ -1,0 +1,326 @@
+/* Smart Transparent -> Hide on Scroll Down -> Show on Scroll Up Navbar */
+.nav-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: 16px 0;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.26s ease,
+    border-color 0.26s ease,
+    backdrop-filter 0.26s ease;
+}
+
+.nav-wrap.nav-transparent {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.nav-wrap.nav-scrolled {
+  background: rgba(9, 9, 11, 0.78);
+  border-bottom: 1px solid rgba(39, 39, 42, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.nav-wrap.nav-hidden {
+  transform: translateY(-105%);
+}
+
+main {
+  padding-top: 76px;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.05em;
+  background: linear-gradient(135deg, #38BDF8, #3B82F6, #8B5CF6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Sliding Tab Pill Glide Navbar */
+.nav-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(39, 39, 42, 0.75);
+  background: rgba(17, 17, 21, 0.62);
+  backdrop-filter: blur(12px);
+}
+
+.nav-link {
+  position: relative;
+  padding: 7px 15px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.18s ease;
+  z-index: 1;
+}
+
+.nav-link-label {
+  position: relative;
+  z-index: 2;
+}
+
+.nav-tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.24) 0%, rgba(139, 92, 246, 0.2) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.36);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #FFFFFF;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: rgba(24, 24, 27, 0.78);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 0.22s ease, transform 0.22s ease;
+}
+
+.nav-resume-btn:hover {
+  border-color: rgba(96, 165, 250, 0.65);
+  transform: translateY(-1px);
+}
+
+.nav-hire-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #38BDF8, #3B82F6);
+  color: #09090B;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.32);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.nav-hire-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 26px rgba(59, 130, 246, 0.5);
+}
+
+.mobile-controls {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: rgba(24, 24, 27, 0.88);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.icon-circle-btn:hover {
+  border-color: rgba(96, 165, 250, 0.6);
+  transform: translateY(-1px);
+}
+
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(9, 9, 11, 0.96);
+  backdrop-filter: blur(20px);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mobile-drawer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.mobile-drawer-link {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 16px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.mobile-drawer-link.active {
+  border-color: rgba(59, 130, 246, 0.55);
+  background: rgba(59, 130, 246, 0.14);
+}
+
+/* Wide Executive Footer + Giant GAURAV VERMA Watermark */
+.site-footer-wide {
+  margin-top: 84px;
+  border-top: 1px solid rgba(39, 39, 42, 0.8);
+  background: linear-gradient(180deg, rgba(13, 13, 17, 0.72) 0%, #09090B 100%);
+  padding-top: 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+.footer-wide-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1.1fr 1fr;
+  gap: 36px;
+  padding-bottom: 42px;
+}
+
+.footer-mission {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  max-width: 360px;
+}
+
+.footer-heading {
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.footer-col-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.footer-col-links a:hover {
+  color: #FFFFFF;
+}
+
+.footer-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.footer-bottom-meta {
+  border-top: 1px solid rgba(39, 39, 42, 0.65);
+  padding: 20px 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.footer-watermark-wrap {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px 14px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.footer-watermark-text {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 12.2vw, 11.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(59, 130, 246, 0.025) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 960px) {
+  .nav-links,
+  .nav-actions {
+    display: none;
+  }
+  .mobile-controls {
+    display: flex;
+  }
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .footer-wide-container {
+    padding: 0 18px;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

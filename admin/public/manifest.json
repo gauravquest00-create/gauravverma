@@ -1,0 +1,29 @@
+{
+  "name": "GAURAV Admin CMS",
+  "short_name": "GV Admin",
+  "description": "Secure Mobile-First Portfolio CMS for Gaurav Verma",
+  "start_url": "/gavracadminportal/dashboard",
+  "scope": "/gavracadminportal/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090B",
+  "theme_color": "#3B82F6",
+  "icons": [
+    {
+      "src": "/gavracadminportal/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/gavracadminportal/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/gavracadminportal/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
