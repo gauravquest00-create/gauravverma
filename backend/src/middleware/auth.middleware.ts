@@ -16,13 +16,22 @@ interface TokenPayload {
   role: string;
 }
 
+function extractBearerToken(req: Request): string | null {
+  const authHeader = req.header('authorization');
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const candidate = authHeader.slice(7).trim();
+    return candidate || null;
+  }
+  return null;
+}
+
 export async function requireAdminAuth(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
-    const token = req.cookies?.[SESSION_COOKIE_NAME];
+    const token = extractBearerToken(req) || req.cookies?.[SESSION_COOKIE_NAME];
     if (!token) {
       res.status(401).json({ success: false, message: 'Authentication required' });
       return;
@@ -49,6 +58,12 @@ export function requireCsrfProtection(
 ): void {
   const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
   if (safeMethods.includes(req.method)) {
+    next();
+    return;
+  }
+
+  // Cross-domain Bearer token requests are immune to ambient cookie CSRF
+  if (extractBearerToken(req)) {
     next();
     return;
   }

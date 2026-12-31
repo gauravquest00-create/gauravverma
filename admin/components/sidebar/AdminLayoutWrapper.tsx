@@ -16,7 +16,7 @@ import {
   Shield,
   X
 } from 'lucide-react';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, getStoredToken } from '@/lib/api';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -38,6 +38,7 @@ export function AdminLayoutWrapper({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authState, setAuthState] = useState<'checking' | 'authed' | 'guest'>('checking');
+  const [authTick, setAuthTick] = useState(0);
 
   const isPublicRoute = PUBLIC_ADMIN_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
@@ -46,18 +47,29 @@ export function AdminLayoutWrapper({ children }: { children: ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem('gv_admin_sidebar_collapsed');
     if (saved === 'true') setCollapsed(true);
+
+    const onAuthChanged = () => {
+      const token = getStoredToken();
+      setAuthState(token ? 'authed' : 'guest');
+      setAuthTick((t) => t + 1);
+    };
+    window.addEventListener('gv-auth-changed', onAuthChanged);
+    return () => window.removeEventListener('gv-auth-changed', onAuthChanged);
   }, []);
 
-  // Verify session ONCE when entering protected routes (never re-checks on every tab switch)
+  // Verify session when entering protected routes; never bounce if freshly authed via Bearer token
   useEffect(() => {
     if (isPublicRoute) {
       return;
     }
-    if (authState === 'authed') {
+
+    let active = true;
+    const hasToken = Boolean(getStoredToken());
+
+    if (authState === 'authed' && hasToken) {
       return;
     }
 
-    let active = true;
     apiRequest('/auth/me')
       .then(() => {
         if (active) setAuthState('authed');
@@ -72,7 +84,7 @@ export function AdminLayoutWrapper({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [isPublicRoute, authState, router]);
+  }, [isPublicRoute, pathname, authTick, router]);
 
   function toggleSidebar() {
     setCollapsed((prev) => {

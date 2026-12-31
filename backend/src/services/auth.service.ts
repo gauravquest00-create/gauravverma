@@ -14,7 +14,10 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   return bcrypt.compare(password, hash);
 }
 
-export function issueSessionCookies(res: Response, admin: IAdminUser): string {
+export function issueSessionCookies(
+  res: Response,
+  admin: IAdminUser
+): { token: string; csrfToken: string } {
   const token = jwt.sign(
     { sub: String(admin._id), username: admin.username, role: admin.role },
     env.jwtSecret,
@@ -42,7 +45,7 @@ export function issueSessionCookies(res: Response, admin: IAdminUser): string {
     path: '/'
   });
 
-  return csrfToken;
+  return { token, csrfToken };
 }
 
 export function clearSessionCookies(res: Response): void {

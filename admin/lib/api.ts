@@ -7,6 +7,34 @@ export const FRONTEND_URL = (
   process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3000'
 ).replace(/\/$/, '');
 
+const TOKEN_STORAGE_KEY = 'gv_admin_token';
+
+export function getStoredToken(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearStoredToken(): void {
+  setStoredToken('');
+}
+
 export function resolveMediaUrl(url?: string): string {
   if (!url) return '';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
@@ -31,7 +59,7 @@ export async function ensureCsrfToken(): Promise<string> {
   if (cachedCsrfToken) return cachedCsrfToken;
 
   const res = await fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   cachedCsrfToken = data.csrfToken || '';
   return cachedCsrfToken;
 }
@@ -43,7 +71,12 @@ export async function apiRequest<T = any>(
   const method = (options.method || 'GET').toUpperCase();
   const headers = new Headers(options.headers || {});
 
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+  const token = getStoredToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !token) {
     const csrf = await ensureCsrfToken();
     if (csrf) headers.set('x-csrf-token', csrf);
   }
@@ -61,7 +94,25 @@ export async function apiRequest<T = any>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401 && path !== '/auth/login') {
+      clearStoredToken();
+    }
     throw new Error(data.message || `Request failed (${res.status})`);
   }
+
+  if (path === '/auth/login' && data?.token) {
+    setStoredToken(data.token);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('gv-auth-changed'));
+    }
+  }
+  if (path === '/auth/logout') {
+    clearStoredToken();
+    cachedCsrfToken = '';
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('gv-auth-changed'));
+    }
+  }
+
   return data as T;
 }

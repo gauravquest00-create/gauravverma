@@ -49,10 +49,11 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     admin.lastLoginAt = new Date();
     await admin.save();
 
-    const csrfToken = issueSessionCookies(res, admin);
+    const { token, csrfToken } = issueSessionCookies(res, admin);
 
     res.json({
       success: true,
+      token,
       csrfToken,
       admin: {
         id: admin._id,
