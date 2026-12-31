@@ -1,27 +1,19 @@
 'use client';
 
-import { useRef, MouseEvent } from 'react';
+import { useEffect, useRef, useState, MouseEvent } from 'react';
 import Link from 'next/link';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { ArrowDown, Download, ExternalLink, Github } from 'lucide-react';
 import { ResumeRecord, SiteSettings } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api';
 
-const DEFAULT_HEADLINE = 'I turn business problems into working software systems.';
-
-function renderHeadline(headline: string) {
-  const parts = headline.split(/(working software systems|SaaS\s*&\s*AI|SaaS|AI)/gi);
-  return parts.map((part, idx) => {
-    if (/^(working software systems|SaaS\s*&\s*AI|SaaS|AI)$/i.test(part)) {
-      return (
-        <span key={idx} className="gradient-text">
-          {part}
-        </span>
-      );
-    }
-    return <span key={idx}>{part}</span>;
-  });
-}
+const HEADLINES: Array<{ lead: string; accent: string }> = [
+  { lead: 'I turn business problems into ', accent: 'working software systems.' },
+  { lead: 'I architect and ship production ', accent: 'SaaS & AI platforms.' },
+  { lead: 'I build scalable CRMs, portals, and ', accent: 'automation tools.' },
+  { lead: 'I take product ideas from MVP to ', accent: 'live production fast.' },
+  { lead: 'I engineer full-stack web apps ', accent: 'founders can rely on.' }
+];
 
 export function HeroSection({
   settings,
@@ -36,6 +28,46 @@ export function HeroSection({
   const resumeHref = activeResume?.url ? resolveMediaUrl(activeResume.url) : '/resume';
   const resumeExternal = Boolean(activeResume?.url);
 
+  // Smooth typewriter rotation across 5 headlines
+  const [index, setIndex] = useState(0);
+  const [charCount, setCharCount] = useState(() =>
+    HEADLINES[0].lead.length + HEADLINES[0].accent.length
+  );
+  const [phase, setPhase] = useState<'typing' | 'pausing' | 'deleting'>('pausing');
+
+  useEffect(() => {
+    if (prefersReduced) return;
+    const current = HEADLINES[index];
+    const fullLength = current.lead.length + current.accent.length;
+
+    let timer: ReturnType<typeof setTimeout>;
+    if (phase === 'typing') {
+      if (charCount < fullLength) {
+        timer = setTimeout(() => setCharCount((c) => c + 1), 36);
+      } else {
+        timer = setTimeout(() => setPhase('pausing'), 0);
+      }
+    } else if (phase === 'pausing') {
+      timer = setTimeout(() => setPhase('deleting'), 2400);
+    } else {
+      if (charCount > 0) {
+        timer = setTimeout(() => setCharCount((c) => c - 1), 18);
+      } else {
+        setIndex((i) => (i + 1) % HEADLINES.length);
+        setPhase('typing');
+      }
+    }
+
+    return () => clearTimeout(timer);
+  }, [charCount, phase, index, prefersReduced]);
+
+  const currentHeadline = HEADLINES[index];
+  const fullText = currentHeadline.lead + currentHeadline.accent;
+  const shownText = prefersReduced ? fullText : fullText.slice(0, charCount);
+  const leadShown = shownText.slice(0, currentHeadline.lead.length);
+  const accentShown = shownText.slice(currentHeadline.lead.length);
+
+  // 3D tilt hover over GV Production Systems card
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
   const smoothRotateX = useSpring(rotateX, { stiffness: 180, damping: 20, mass: 0.5 });
@@ -55,12 +87,6 @@ export function HeroSection({
     rotateY.set(0);
   };
 
-  const headline =
-    settings.heroHeadline &&
-    settings.heroHeadline !== 'I architect and ship production SaaS & AI systems.'
-      ? settings.heroHeadline
-      : DEFAULT_HEADLINE;
-
   return (
     <section className="hero-section">
       <div className="container hero-grid">
@@ -76,7 +102,14 @@ export function HeroSection({
             </div>
           )}
 
-          <h1 className="hero-headline">{renderHeadline(headline)}</h1>
+          <h1
+            className="hero-headline hero-type-headline"
+            aria-label={fullText}
+          >
+            <span className="hero-headline-lead">{leadShown}</span>
+            <span className="gradient-text">{accentShown}</span>
+            {!prefersReduced && <span className="typing-cursor" aria-hidden="true" />}
+          </h1>
 
           <p className="hero-support-text">
             I&apos;m <strong>{settings.name}</strong>, a {settings.professionalRole} building
@@ -104,7 +137,7 @@ export function HeroSection({
               <span className="mini-tech-dot mono" style={{ color: '#38BDF8' }} title="React">
                 Re
               </span>
-              <span className="mini-tech-dot mono" style={{ color: '#FAFAFA' }} title="Next.js">
+              <span className="mini-tech-dot mono" style={{ color: '#E2E8F0' }} title="Next.js">
                 N
               </span>
               <span className="mini-tech-dot mono" style={{ color: '#4ADE80' }} title="Node.js">
@@ -189,7 +222,7 @@ export function HeroSection({
             <div className="laptop-3d" style={{ transform: 'translateZ(26px)' }}>
               <div className="laptop-screen">
                 <div className="laptop-gv">{settings.brandInitials || 'GV'}</div>
-                <span className="mono" style={{ fontSize: 10, color: '#64748B', marginTop: 6 }}>
+                <span className="mono" style={{ fontSize: 10, color: '#94A3B8', marginTop: 6 }}>
                   PRODUCTION SYSTEMS
                 </span>
               </div>

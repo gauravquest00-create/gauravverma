@@ -2,8 +2,9 @@
 
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,29 +33,34 @@ export default function LoginPage() {
 
   return (
     <div className="login-page-wrap">
+      <div className="login-grid-bg" aria-hidden="true" />
+      <div className="login-theme-corner">
+        <ThemeToggle />
+      </div>
+
       <form onSubmit={handleLogin} className="login-card">
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: 24 }}>
-          <div
-            className="brand-badge"
-            style={{
-              width: 52,
-              height: 52,
-              fontSize: 20,
-              borderRadius: 15,
-              boxShadow: '0 0 28px rgba(59, 130, 246, 0.45)',
-              marginBottom: 14
-            }}
-          >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            marginBottom: 24
+          }}
+        >
+          <div className="login-brand-crest">
             GV
+            <span className="login-live-dot" aria-hidden="true" />
           </div>
+
           <span className="badge featured mono" style={{ marginBottom: 10 }}>
-            <ShieldCheck size={12} /> SECURE CMS PORTAL
+            <ShieldCheck size={12} /> GAURAV CMS PORTAL
           </span>
-          <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>
-            Welcome back, Gaurav
+          <h1 style={{ fontSize: 23, fontWeight: 700, letterSpacing: '-0.025em' }}>
+            Welcome back
           </h1>
-          <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 4 }}>
-            Sign in to manage projects, media, resumes, and founder enquiries.
+          <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 4, maxWidth: 300 }}>
+            Manage projects, resumes, media, and enquiries from anywhere.
           </p>
         </div>
 
@@ -63,9 +69,9 @@ export default function LoginPage() {
             style={{
               marginBottom: 16,
               padding: '10px 12px',
-              borderRadius: 10,
+              borderRadius: 12,
               background: 'rgba(239,68,68,0.14)',
-              border: '1px solid rgba(239,68,68,0.35)',
+              border: '1px solid rgba(239,68,68,0.38)',
               color: '#FCA5A5',
               fontSize: 13
             }}
@@ -119,16 +125,18 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="btn btn-primary"
-          style={{ width: '100%', padding: '12px 16px', marginTop: 8, fontSize: 14.5 }}
+          className="btn btn-primary login-submit-btn"
         >
           <Lock size={15} />
-          <span>{loading ? 'Authenticating...' : 'Sign In to Admin'}</span>
+          <span>{loading ? 'Signing In...' : 'Sign In to Dashboard'}</span>
+          {!loading && <ArrowRight size={15} />}
         </button>
 
-        <p className="mono" style={{ textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', marginTop: 18 }}>
-          HttpOnly Session · CSRF Protected · Rate Limited
-        </p>
+        <div className="login-footer-pills mono">
+          <span className="badge">JWT Auth</span>
+          <span className="badge">CSRF Safe</span>
+          <span className="badge">PWA Ready</span>
+        </div>
       </form>
     </div>
   );

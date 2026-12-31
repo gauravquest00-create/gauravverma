@@ -17,6 +17,7 @@ import {
   X
 } from 'lucide-react';
 import { apiRequest, getStoredToken } from '@/lib/api';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -155,6 +156,9 @@ export function AdminLayoutWrapper({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="sidebar-foot">
+          <div style={{ marginBottom: 8, display: 'flex', justifyContent: collapsed ? 'center' : 'flex-start', paddingLeft: collapsed ? 0 : 4 }}>
+            <ThemeToggle />
+          </div>
           <button
             type="button"
             onClick={handleLogout}
@@ -183,9 +187,12 @@ export function AdminLayoutWrapper({ children }: { children: ReactNode }) {
             <span className="brand-badge" style={{ width: 28, height: 28, fontSize: 12 }}>GV</span>
             <span>GAURAV Admin</span>
           </Link>
-          <button type="button" className="btn" style={{ padding: 8 }} onClick={handleLogout} aria-label="Logout">
-            <LogOut size={16} />
-          </button>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <ThemeToggle />
+            <button type="button" className="btn" style={{ padding: 8 }} onClick={handleLogout} aria-label="Logout">
+              <LogOut size={16} />
+            </button>
+          </div>
         </header>
 
         <main className="admin-content">{children}</main>

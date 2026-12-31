@@ -60,14 +60,14 @@ export default async function ProjectDetailPage({
                 <span className="status-dot" />
                 <span>Live</span>
               </span>
-              <span className="mono" style={{ fontSize: 12, color: '#60A5FA' }}>
+              <span className="mono" style={{ fontSize: 12, color: 'var(--primary)' }}>
                 {project.number} · {project.categories.join(' / ')}
               </span>
             </div>
 
             <h1 className="page-title" style={{ marginTop: 14 }}>{project.name}</h1>
             {project.tagline && (
-              <p style={{ fontSize: 18, color: '#E4E4E7', marginTop: 8, fontWeight: 500 }}>
+              <p style={{ fontSize: 18, color: 'var(--text)', marginTop: 8, fontWeight: 500 }}>
                 {project.tagline}
               </p>
             )}
@@ -87,7 +87,7 @@ export default async function ProjectDetailPage({
               <img src={cover} alt={project.name} />
             ) : (
               <div className="cover-fallback" style={{ padding: 28 }}>
-                <span className="mono" style={{ fontSize: 12, color: '#60A5FA' }}>
+                <span className="mono" style={{ fontSize: 12, color: 'var(--primary)' }}>
                   {project.number} // {project.type}
                 </span>
                 <div>
@@ -105,7 +105,7 @@ export default async function ProjectDetailPage({
             <div className="stats-grid-3">
               {project.stats.slice(0, 3).map((st, idx) => (
                 <div key={idx} className="stat-box">
-                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#FFFFFF' }}>
+                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)' }}>
                     {st.value}
                   </div>
                   <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4 }}>
@@ -120,7 +120,7 @@ export default async function ProjectDetailPage({
         {project.overview && (
           <div className="detail-section" data-gsap="reveal">
             <h2>Overview</h2>
-            <p style={{ color: '#D4D4D8', lineHeight: 1.75 }}>{project.overview}</p>
+            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.75 }}>{project.overview}</p>
           </div>
         )}
 
@@ -131,13 +131,13 @@ export default async function ProjectDetailPage({
               {project.problem && (
                 <div className="stat-box">
                   <div className="mono" style={{ fontSize: 12, color: '#F87171', marginBottom: 8 }}>PROBLEM</div>
-                  <p style={{ color: '#D4D4D8', fontSize: 14 }}>{project.problem}</p>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{project.problem}</p>
                 </div>
               )}
               {project.solution && (
                 <div className="stat-box">
                   <div className="mono" style={{ fontSize: 12, color: '#34D399', marginBottom: 8 }}>SOLUTION</div>
-                  <p style={{ color: '#D4D4D8', fontSize: 14 }}>{project.solution}</p>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{project.solution}</p>
                 </div>
               )}
             </div>
@@ -149,7 +149,7 @@ export default async function ProjectDetailPage({
             <h2>Core Features</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
               {project.features.map((feat, i) => (
-                <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: '#E4E4E7', fontSize: 14 }}>
+                <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'var(--text)', fontSize: 14 }}>
                   <CheckCircle2 size={16} color="#10B981" style={{ marginTop: 3, flexShrink: 0 }} />
                   <span>{feat}</span>
                 </div>
@@ -201,7 +201,7 @@ export default async function ProjectDetailPage({
         {project.highlights && project.highlights.length > 0 && (
           <div className="detail-section" data-gsap="reveal">
             <h2>Engineering Highlights</h2>
-            <ul style={{ marginLeft: 20, color: '#D4D4D8', display: 'grid', gap: 8 }}>
+            <ul style={{ marginLeft: 20, color: 'var(--text-secondary)', display: 'grid', gap: 8 }}>
               {project.highlights.map((h, i) => (
                 <li key={i}>{h}</li>
               ))}
@@ -224,7 +224,7 @@ export default async function ProjectDetailPage({
                 <Link key={rel._id || rel.slug} href={`/projects/${rel.slug}`} className="build-card">
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span className="mono" style={{ fontSize: 11, color: '#60A5FA' }}>
+                      <span className="mono" style={{ fontSize: 11, color: 'var(--primary)' }}>
                         {rel.categories[0]}
                       </span>
                       <ArrowUpRight size={15} color="#A1A1AA" />
