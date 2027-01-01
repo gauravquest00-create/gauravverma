@@ -8,9 +8,9 @@ export async function getPublicSettings(
   next: NextFunction
 ): Promise<void> {
   try {
-    let settings = await SiteSettings.findOne({ key: 'primary' }).lean();
+    let settings = await SiteSettings.findOne({ key: 'primary' });
     if (!settings) {
-      settings = (await SiteSettings.create({ key: 'primary' })).toObject();
+      settings = await SiteSettings.create({ key: 'primary' });
     }
     res.json({ success: true, settings });
   } catch (err) {

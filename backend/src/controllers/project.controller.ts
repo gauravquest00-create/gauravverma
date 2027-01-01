@@ -59,7 +59,7 @@ export async function getPublicProjectBySlug(
 ): Promise<void> {
   try {
     const project = await Project.findOne({
-      slug: req.params.slug.toLowerCase(),
+      slug: String(req.params.slug || '').toLowerCase(),
       published: true
     }).lean();
 
