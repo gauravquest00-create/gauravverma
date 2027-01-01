@@ -589,3 +589,28 @@ button {
   background: #F1F5F9;
   color: #0F172A;
 }
+
+/* Light Theme: Cover Framing, Gallery Carousel, Lightbox, Footer Wave */
+[data-theme='light'] .carousel-cover img,
+[data-theme='light'] .detail-cover-frame,
+[data-theme='light'] .gallery-carousel-stage,
+[data-theme='light'] .gallery-thumb-btn {
+  background: #F1F5F9 !important;
+}
+
+[data-theme='light'] .gallery-lightbox-backdrop {
+  background: rgba(15, 23, 42, 0.72);
+}
+
+[data-theme='light'] .gallery-lightbox-shell {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+}
+
+[data-theme='light'] .gallery-lightbox-head {
+  border-bottom-color: #E2E8F0;
+}
+
+[data-theme='light'] .footer-wave-track {
+  stroke: rgba(37, 99, 235, 0.16);
+}

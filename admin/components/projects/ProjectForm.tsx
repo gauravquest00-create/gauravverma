@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, Upload, X } from 'lucide-react';
 import { apiRequest, resolveMediaUrl } from '@/lib/api';
+import { ConfirmModal } from '@/components/ConfirmModal';
 
 const CATEGORIES = ['Real Estate', 'SaaS & AI', 'Business & E-com'] as const;
 
@@ -86,6 +87,7 @@ export function ProjectForm({ initial }: { initial?: Partial<ProjectFormData> })
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [removeTarget, setRemoveTarget] = useState<{ type: 'cover' } | { type: 'gallery'; index: number; url: string } | null>(null);
 
   function toggleCategory(cat: string) {
     setForm((prev) => {
@@ -230,11 +232,21 @@ export function ProjectForm({ initial }: { initial?: Partial<ProjectFormData> })
             </label>
           </div>
           {form.coverImage && (
-            <img
-              src={resolveMediaUrl(form.coverImage)}
-              alt="Cover preview"
-              style={{ width: '100%', maxHeight: 150, objectFit: 'cover', borderRadius: 10, marginTop: 8, border: '1px solid var(--border)' }}
-            />
+            <div style={{ position: 'relative', marginTop: 8, borderRadius: 10, border: '1px solid var(--border)', background: 'rgba(9,9,11,0.55)', padding: 6 }}>
+              <img
+                src={resolveMediaUrl(form.coverImage)}
+                alt="Cover preview"
+                style={{ width: '100%', maxHeight: 180, objectFit: 'contain', borderRadius: 8, display: 'block' }}
+              />
+              <button
+                type="button"
+                onClick={() => setRemoveTarget({ type: 'cover' })}
+                aria-label="Remove cover image"
+                style={{ position: 'absolute', top: 10, right: 10, width: 24, height: 24, borderRadius: 99, border: 'none', background: '#EF4444', color: '#FFF', display: 'grid', placeItems: 'center' }}
+              >
+                <X size={13} />
+              </button>
+            </div>
           )}
         </div>
 
@@ -259,16 +271,11 @@ export function ProjectForm({ initial }: { initial?: Partial<ProjectFormData> })
                   <img
                     src={resolveMediaUrl(img)}
                     alt={`Gallery ${i + 1}`}
-                    style={{ width: 82, height: 56, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border)' }}
+                    style={{ width: 92, height: 60, objectFit: 'contain', background: 'rgba(9,9,11,0.55)', borderRadius: 8, border: '1px solid var(--border)' }}
                   />
                   <button
                     type="button"
-                    onClick={() =>
-                      setForm((prev) => ({
-                        ...prev,
-                        galleryImages: prev.galleryImages.filter((_, idx) => idx !== i)
-                      }))
-                    }
+                    onClick={() => setRemoveTarget({ type: 'gallery', index: i, url: img })}
                     style={{
                       position: 'absolute',
                       top: -6,
@@ -452,6 +459,36 @@ export function ProjectForm({ initial }: { initial?: Partial<ProjectFormData> })
           <span>{saving ? 'Saving...' : isEdit ? 'Update Project' : 'Create Project'}</span>
         </button>
       </div>
+
+      <ConfirmModal
+        open={Boolean(removeTarget)}
+        title={removeTarget?.type === 'cover' ? 'Remove Cover Image?' : 'Remove Screenshot?'}
+        description={
+          removeTarget?.type === 'cover'
+            ? 'Remove this cover image from the project form?'
+            : 'Remove this screenshot from the project gallery?'
+        }
+        confirmLabel="Remove Image"
+        previewImageUrl={
+          removeTarget?.type === 'cover'
+            ? resolveMediaUrl(form.coverImage)
+            : removeTarget?.type === 'gallery'
+              ? resolveMediaUrl(removeTarget.url)
+              : undefined
+        }
+        onConfirm={() => {
+          if (removeTarget?.type === 'cover') {
+            setForm((prev) => ({ ...prev, coverImage: '' }));
+          } else if (removeTarget?.type === 'gallery') {
+            setForm((prev) => ({
+              ...prev,
+              galleryImages: prev.galleryImages.filter((_, idx) => idx !== removeTarget.index)
+            }));
+          }
+          setRemoveTarget(null);
+        }}
+        onCancel={() => setRemoveTarget(null)}
+      />
     </form>
   );
 }

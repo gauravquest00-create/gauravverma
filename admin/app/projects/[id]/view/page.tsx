@@ -7,13 +7,22 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ArrowLeft, ExternalLink, Github, Pencil, Star, Trash2, Upload } from 'lucide-react';
 import { AdminShell } from '@/components/sidebar/AdminShell';
+import { ConfirmModal } from '@/components/ConfirmModal';
 import { apiRequest, FRONTEND_URL, resolveMediaUrl } from '@/lib/api';
+
+type PendingAction =
+  | { type: 'remove-gallery'; url: string }
+  | { type: 'remove-cover' }
+  | { type: 'delete-project' }
+  | null;
 
 export default function ProjectDetailAdminPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const [project, setProject] = useState<any>(null);
   const [uploading, setUploading] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
   async function load() {
     if (!params?.id) return;
@@ -42,14 +51,31 @@ export default function ProjectDetailAdminPage() {
     }
   }
 
-  async function handleRemoveGalleryImage(urlToRemove: string) {
-    if (!project || !confirm('Remove this screenshot from the gallery?')) return;
-    const nextGallery = (project.galleryImages || []).filter((u: string) => u !== urlToRemove);
-    await apiRequest(`/projects/admin/${project._id}`, {
-      method: 'PUT',
-      body: JSON.stringify({ ...project, galleryImages: nextGallery })
-    });
-    await load();
+  async function executePendingAction() {
+    if (!project || !pendingAction) return;
+    setActionLoading(true);
+    try {
+      if (pendingAction.type === 'remove-gallery') {
+        const nextGallery = (project.galleryImages || []).filter((u: string) => u !== pendingAction.url);
+        await apiRequest(`/projects/admin/${project._id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ ...project, galleryImages: nextGallery })
+        });
+        await load();
+      } else if (pendingAction.type === 'remove-cover') {
+        await apiRequest(`/projects/admin/${project._id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ ...project, coverImage: '' })
+        });
+        await load();
+      } else if (pendingAction.type === 'delete-project') {
+        await apiRequest(`/projects/admin/${project._id}`, { method: 'DELETE' });
+        router.push('/projects');
+      }
+      setPendingAction(null);
+    } finally {
+      setActionLoading(false);
+    }
   }
 
   async function toggleStatus(patch: { published?: boolean; featured?: boolean }) {
@@ -59,12 +85,6 @@ export default function ProjectDetailAdminPage() {
       body: JSON.stringify(patch)
     });
     await load();
-  }
-
-  async function handleDelete() {
-    if (!project || !confirm(`Delete ${project.name}?`)) return;
-    await apiRequest(`/projects/admin/${project._id}`, { method: 'DELETE' });
-    router.push('/projects');
   }
 
   if (!project) {
@@ -94,7 +114,7 @@ export default function ProjectDetailAdminPage() {
           <Link href={`/projects/${project._id}`} className="btn btn-primary">
             <Pencil size={14} /> Edit Full Project
           </Link>
-          <button type="button" className="btn btn-danger" onClick={handleDelete}>
+          <button type="button" className="btn btn-danger" onClick={() => setPendingAction({ type: 'delete-project' })}>
             <Trash2 size={14} />
           </button>
         </div>
@@ -108,7 +128,7 @@ export default function ProjectDetailAdminPage() {
             {project.featured && <span className="badge featured">Featured</span>}
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 700 }}>{project.name}</h1>
-          <p style={{ color: '#E4E4E7', fontSize: 15 }}>{project.tagline}</p>
+          <p style={{ color: 'var(--text)', fontSize: 15 }}>{project.tagline}</p>
           <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{project.description}</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {(project.technologies || []).map((t: string) => (
@@ -132,25 +152,51 @@ export default function ProjectDetailAdminPage() {
         <div className="card" style={{ display: 'grid', gap: 12 }}>
           <div className="admin-card-head">
             <strong>Cover Media</strong>
-            <label className="btn btn-primary" style={{ cursor: 'pointer', padding: '7px 12px', fontSize: 12.5 }}>
-              <Upload size={14} /> {uploading ? 'Uploading...' : 'Upload / Replace Cover'}
-              <input
-                type="file"
-                accept="image/*"
-                style={{ display: 'none' }}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleQuickUpload(f, 'cover');
-                }}
-              />
-            </label>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <label className="btn btn-primary" style={{ cursor: 'pointer', padding: '7px 12px', fontSize: 12.5 }}>
+                <Upload size={14} /> {uploading ? 'Uploading...' : 'Upload / Replace Cover'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleQuickUpload(f, 'cover');
+                  }}
+                />
+              </label>
+              {project.coverImage && (
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  style={{ padding: '7px 10px', fontSize: 12.5 }}
+                  onClick={() => setPendingAction({ type: 'remove-cover' })}
+                  aria-label="Remove cover image"
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </div>
           </div>
           {project.coverImage ? (
-            <img
-              src={resolveMediaUrl(project.coverImage)}
-              alt={project.name}
-              style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover', borderRadius: 12, border: '1px solid var(--border)' }}
-            />
+            <div
+              style={{
+                width: '100%',
+                borderRadius: 12,
+                border: '1px solid var(--border)',
+                background: 'rgba(9, 9, 11, 0.55)',
+                padding: 6,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <img
+                src={resolveMediaUrl(project.coverImage)}
+                alt={project.name}
+                style={{ width: '100%', height: 'auto', maxHeight: 280, objectFit: 'contain', borderRadius: 8, display: 'block' }}
+              />
+            </div>
           ) : (
             <div style={{ padding: 36, textAlign: 'center', border: '1px dashed var(--border)', borderRadius: 12, color: 'var(--text-muted)' }}>
               No cover image uploaded yet.
@@ -176,20 +222,27 @@ export default function ProjectDetailAdminPage() {
           </label>
         </div>
         {(project.galleryImages || []).length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
             {project.galleryImages.map((url: string, idx: number) => (
               <div
                 key={`${url}-${idx}`}
-                style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border)' }}
+                style={{
+                  position: 'relative',
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  border: '1px solid var(--border)',
+                  background: 'rgba(9, 9, 11, 0.55)',
+                  padding: 4
+                }}
               >
                 <img
                   src={resolveMediaUrl(url)}
                   alt={`Screenshot ${idx + 1}`}
-                  style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover', display: 'block' }}
+                  style={{ width: '100%', aspectRatio: '16/10', objectFit: 'contain', display: 'block', borderRadius: 6 }}
                 />
                 <button
                   type="button"
-                  onClick={() => handleRemoveGalleryImage(url)}
+                  onClick={() => setPendingAction({ type: 'remove-gallery', url })}
                   aria-label="Remove screenshot"
                   title="Remove screenshot"
                   style={{
@@ -199,8 +252,8 @@ export default function ProjectDetailAdminPage() {
                     width: 30,
                     height: 30,
                     borderRadius: 8,
-                    border: '1px solid rgba(239, 68, 68, 0.6)',
-                    background: 'rgba(15, 15, 20, 0.85)',
+                    border: '1px solid rgba(239, 68, 68, 0.65)',
+                    background: 'rgba(15, 15, 20, 0.88)',
                     color: '#FCA5A5',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -223,12 +276,41 @@ export default function ProjectDetailAdminPage() {
           <strong>README Documentation Preview</strong>
           <Link href="/readme" className="btn" style={{ padding: '6px 12px', fontSize: 12.5 }}>Open README Editor</Link>
         </div>
-        <div style={{ fontSize: 14, lineHeight: 1.7, color: '#D4D4D8' }}>
+        <div style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-secondary)' }}>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {project.readme || '*No README documentation yet.*'}
           </ReactMarkdown>
         </div>
       </div>
+
+      <ConfirmModal
+        open={Boolean(pendingAction)}
+        title={
+          pendingAction?.type === 'delete-project'
+            ? `Delete ${project.name}?`
+            : pendingAction?.type === 'remove-cover'
+              ? 'Remove Cover Image?'
+              : 'Remove Screenshot?'
+        }
+        description={
+          pendingAction?.type === 'delete-project'
+            ? 'This will permanently delete this project from your portfolio.'
+            : pendingAction?.type === 'remove-cover'
+              ? 'This cover image will be detached from the project.'
+              : 'This screenshot will be removed from the project gallery.'
+        }
+        confirmLabel={pendingAction?.type === 'delete-project' ? 'Delete Project' : 'Remove Image'}
+        previewImageUrl={
+          pendingAction?.type === 'remove-gallery'
+            ? resolveMediaUrl(pendingAction.url)
+            : pendingAction?.type === 'remove-cover' && project.coverImage
+              ? resolveMediaUrl(project.coverImage)
+              : undefined
+        }
+        loading={actionLoading}
+        onConfirm={executePendingAction}
+        onCancel={() => setPendingAction(null)}
+      />
     </AdminShell>
   );
 }

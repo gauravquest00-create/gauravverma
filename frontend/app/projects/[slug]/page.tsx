@@ -5,6 +5,7 @@ import { ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
 import { fetchProjectBySlug, resolveMediaUrl } from '@/lib/api';
 import { MarkdownRenderer } from '@/components/projects/MarkdownRenderer';
 import { ProjectActionBar } from '@/components/projects/ProjectActionBar';
+import { ProjectGalleryCarousel } from '@/components/projects/ProjectGalleryCarousel';
 import { PageNav } from '@/components/PageNav';
 
 export async function generateMetadata({
@@ -82,7 +83,7 @@ export default async function ProjectDetailPage({
             />
           </div>
 
-          <div className="carousel-cover" style={{ borderRadius: 18, borderColor: 'var(--border)' }}>
+          <div className="detail-cover-frame">
             {cover ? (
               <img src={cover} alt={project.name} />
             ) : (
@@ -161,17 +162,7 @@ export default async function ProjectDetailPage({
         {project.galleryImages && project.galleryImages.length > 0 && (
           <div className="detail-section" data-gsap="reveal">
             <h2>Project Screenshots</h2>
-            <div className="gallery-grid">
-              {project.galleryImages.map((img, i) => (
-                <img
-                  key={i}
-                  src={resolveMediaUrl(img)}
-                  alt={`${project.name} screenshot ${i + 1}`}
-                  className="gallery-img"
-                  loading="lazy"
-                />
-              ))}
-            </div>
+            <ProjectGalleryCarousel images={project.galleryImages} projectName={project.name} />
           </div>
         )}
 

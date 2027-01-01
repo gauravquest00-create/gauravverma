@@ -3,14 +3,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Download, Trash2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Download, ExternalLink, Trash2 } from 'lucide-react';
 import { AdminShell } from '@/components/sidebar/AdminShell';
-import { apiRequest, resolveMediaUrl } from '@/lib/api';
+import { ConfirmModal } from '@/components/ConfirmModal';
+import { API_BASE, apiRequest } from '@/lib/api';
 
 export default function ResumeDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const [resume, setResume] = useState<any>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function load() {
     if (!params?.id) return;
@@ -29,9 +32,14 @@ export default function ResumeDetailPage() {
   }
 
   async function handleDelete() {
-    if (!resume || !confirm('Delete this resume version?')) return;
-    await apiRequest(`/resume/${resume._id}`, { method: 'DELETE' });
-    router.push('/resume');
+    if (!resume) return;
+    setDeleting(true);
+    try {
+      await apiRequest(`/resume/${resume._id}`, { method: 'DELETE' });
+      router.push('/resume');
+    } finally {
+      setDeleting(false);
+    }
   }
 
   if (!resume) {
@@ -42,7 +50,8 @@ export default function ResumeDetailPage() {
     );
   }
 
-  const pdfUrl = resolveMediaUrl(resume.url);
+  const previewUrl = `${API_BASE}/resume/${resume._id}/view`;
+  const downloadUrl = `${API_BASE}/resume/${resume._id}/download`;
 
   return (
     <AdminShell>
@@ -54,10 +63,13 @@ export default function ResumeDetailPage() {
               <CheckCircle2 size={14} /> Set Active
             </button>
           )}
-          <a href={pdfUrl} target="_blank" rel="noopener noreferrer" download className="btn">
+          <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="btn">
+            <ExternalLink size={14} /> Open Tab
+          </a>
+          <a href={downloadUrl} className="btn btn-primary">
             <Download size={14} /> Download PDF
           </a>
-          <button type="button" className="btn btn-danger" onClick={handleDelete}>
+          <button type="button" className="btn btn-danger" onClick={() => setConfirmOpen(true)}>
             <Trash2 size={14} /> Delete
           </button>
         </div>
@@ -69,14 +81,24 @@ export default function ResumeDetailPage() {
           <span className="badge mono">{resume.version}</span>
           {resume.isActive && <span className="badge live">Active Public Resume</span>}
         </div>
-        <div className="mono" style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>
+        <div className="mono" style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, overflowWrap: 'anywhere' }}>
           {resume.fileName} · {(resume.bytes / 1024).toFixed(1)} KB
         </div>
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: 'hidden', height: '72vh' }}>
-        <iframe src={pdfUrl} title={resume.title} style={{ width: '100%', height: '100%', border: 'none' }} />
+      <div className="card" style={{ padding: 0, overflow: 'hidden', height: '72vh', background: '#FFFFFF' }}>
+        <iframe src={previewUrl} title={resume.title} style={{ width: '100%', height: '100%', border: 'none' }} />
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        title="Delete Resume Version?"
+        description={`Permanently delete ${resume.title} (${resume.version})?`}
+        confirmLabel="Delete Resume"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </AdminShell>
   );
 }

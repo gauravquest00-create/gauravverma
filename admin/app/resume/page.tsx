@@ -4,12 +4,15 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Download, Eye, Trash2, Upload } from 'lucide-react';
 import { AdminShell } from '@/components/sidebar/AdminShell';
-import { apiRequest, resolveMediaUrl } from '@/lib/api';
+import { ConfirmModal } from '@/components/ConfirmModal';
+import { API_BASE, apiRequest } from '@/lib/api';
 
 export default function ResumeManagerPage() {
   const [resumes, setResumes] = useState<any[]>([]);
   const [version, setVersion] = useState(`v${new Date().toISOString().slice(0, 10)}`);
   const [uploading, setUploading] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   async function load() {
     const data = await apiRequest('/resume');
@@ -40,9 +43,16 @@ export default function ResumeManagerPage() {
     await load();
   }
 
-  async function remove(id: string) {
-    await apiRequest(`/resume/${id}`, { method: 'DELETE' });
-    await load();
+  async function confirmRemove() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await apiRequest(`/resume/${deleteTarget._id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
+      await load();
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -80,7 +90,7 @@ export default function ResumeManagerPage() {
 
       <div style={{ display: 'grid', gap: 12 }}>
         {resumes.map((r) => {
-          const url = resolveMediaUrl(r.url);
+          const downloadUrl = `${API_BASE}/resume/${r._id}/download`;
           return (
             <div key={r._id} className="card admin-resume-row">
               <div className="admin-resume-meta">
@@ -103,10 +113,10 @@ export default function ResumeManagerPage() {
                     <CheckCircle2 size={14} /> Set Active
                   </button>
                 )}
-                <a href={url} target="_blank" rel="noopener noreferrer" className="btn">
+                <a href={downloadUrl} className="btn">
                   <Download size={14} /> PDF
                 </a>
-                <button type="button" className="btn btn-danger" onClick={() => remove(r._id)}>
+                <button type="button" className="btn btn-danger" onClick={() => setDeleteTarget(r)}>
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -114,6 +124,16 @@ export default function ResumeManagerPage() {
           );
         })}
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Resume Version?"
+        description={`Permanently delete ${deleteTarget?.title || 'this resume'} (${deleteTarget?.version || ''})?`}
+        confirmLabel="Delete Resume"
+        loading={deleting}
+        onConfirm={confirmRemove}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </AdminShell>
   );
 }

@@ -248,7 +248,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.carousel-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carousel-cover img { width: 100%; height: 100%; object-fit: contain; display: block; background: rgba(9, 9, 11, 0.72); }
 
 .cover-fallback {
   width: 100%;

@@ -31,13 +31,22 @@ export async function uploadBuffer(
   if (isCloudinaryConfigured) {
     const folder = `${env.cloudinary.folder}/${options.subfolder}`;
     return new Promise((resolve, reject) => {
+      const uploadOpts: Record<string, unknown> = {
+        folder,
+        resource_type: options.resourceType,
+        access_mode: 'public',
+        use_filename: true,
+        unique_filename: true
+      };
+      if (options.resourceType === 'raw') {
+        const baseName = path
+          .basename(options.originalName || 'resume.pdf')
+          .replace(/[^a-zA-Z0-9._-]/g, '_');
+        uploadOpts.public_id = `${Date.now()}-${baseName.toLowerCase().endsWith('.pdf') ? baseName : baseName + '.pdf'}`;
+        uploadOpts.unique_filename = false;
+      }
       const stream = cloudinary.uploader.upload_stream(
-        {
-          folder,
-          resource_type: options.resourceType,
-          use_filename: true,
-          unique_filename: true
-        },
+        uploadOpts,
         (err, result) => {
           if (err || !result) {
             return reject(err || new Error('Cloudinary upload failed'));

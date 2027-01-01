@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { Download, FileText } from 'lucide-react';
-import { fetchActiveResume, fetchSiteSettings, resolveMediaUrl } from '@/lib/api';
+import { API_BASE, fetchActiveResume, fetchSiteSettings } from '@/lib/api';
 import { PageNav } from '@/components/PageNav';
+import { ResumeViewer } from '@/components/ResumeViewer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Resume',
@@ -11,14 +14,15 @@ export const metadata: Metadata = {
 
 export default async function ResumePage() {
   const [resume, settings] = await Promise.all([fetchActiveResume(), fetchSiteSettings()]);
-  const pdfUrl = resume ? resolveMediaUrl(resume.url) : '';
+  const previewUrl = resume ? `${API_BASE}/resume/active/view` : '';
+  const downloadUrl = resume ? `${API_BASE}/resume/active/download` : '';
 
   return (
     <div className="page-shell">
       <div className="container">
         <PageNav backHref="/" backLabel="Back to Home" items={[{ label: 'Resume' }]} />
 
-        <div className="section-header-row" style={{ marginBottom: 24 }}>
+        <div className="section-header-row" style={{ marginBottom: 22 }}>
           <div>
             <div className="status-pill">
               <span className="status-dot" />
@@ -27,22 +31,25 @@ export default async function ResumePage() {
             <h1 className="page-title">{settings.name} — Resume</h1>
           </div>
 
-          {pdfUrl && (
-            <a href={pdfUrl} target="_blank" rel="noopener noreferrer" download className="btn-primary btn-liquid btn-liquid-primary">
+          {resume && (
+            <a
+              href={downloadUrl}
+              className="btn-primary btn-liquid btn-liquid-primary"
+            >
               <Download size={16} />
-              <span>Download PDF ({resume?.version})</span>
+              <span>Download PDF ({resume.version})</span>
             </a>
           )}
         </div>
 
-        {pdfUrl ? (
-          <div className="surface-card" style={{ overflow: 'hidden', height: '78vh' }}>
-            <iframe
-              src={pdfUrl}
-              title={resume?.title || 'Resume PDF'}
-              style={{ width: '100%', height: '100%', border: 'none' }}
-            />
-          </div>
+        {resume ? (
+          <ResumeViewer
+            title={resume.title || `${settings.name} Resume`}
+            version={resume.version}
+            fileName={resume.fileName}
+            previewUrl={previewUrl}
+            downloadUrl={downloadUrl}
+          />
         ) : (
           <div className="surface-card" style={{ padding: 40, textAlign: 'center' }}>
             <FileText size={32} color="#60A5FA" style={{ margin: '0 auto 12px' }} />

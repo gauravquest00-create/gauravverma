@@ -283,23 +283,83 @@ main {
   width: 100%;
   overflow: hidden;
   display: flex;
-  justify-content: center;
-  padding: 8px 12px 14px;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px 40px;
+  margin-bottom: 10px;
   user-select: none;
   pointer-events: none;
+  gap: 12px;
 }
 
 .footer-watermark-text {
-  font-family: var(--font-display), sans-serif;
+  font-family: 'Syne', var(--font-display), sans-serif;
   font-weight: 800;
-  font-size: clamp(3rem, 12.2vw, 11.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.15rem, 10.6vw, 10.2rem);
+  line-height: 0.94;
+  letter-spacing: 0.04em;
   white-space: nowrap;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(59, 130, 246, 0.025) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(59, 130, 246, 0.03) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.footer-wave-wrap {
+  width: min(1320px, 94vw);
+  height: 36px;
+  overflow: hidden;
+  position: relative;
+}
+
+.footer-wave-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.footer-wave-track {
+  fill: none;
+  stroke: rgba(59, 130, 246, 0.12);
+  stroke-width: 1.5;
+}
+
+.footer-wave-line {
+  fill: none;
+  stroke: url(#gvWaveGrad);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 280 180;
+  animation: gvWaveDrawMove 5.5s linear infinite;
+}
+
+.footer-wave-line-secondary {
+  fill: none;
+  stroke: rgba(139, 92, 246, 0.28);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 180 240;
+  animation: gvWaveDrawMoveRev 7.5s linear infinite;
+}
+
+@keyframes gvWaveDrawMove {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -460; }
+}
+
+@keyframes gvWaveDrawMoveRev {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 420; }
+}
+
+@media (max-width: 640px) {
+  .footer-watermark-wrap {
+    padding: 16px 12px 34px;
+    gap: 8px;
+  }
+  .footer-wave-wrap {
+    height: 28px;
+  }
 }
 
 @media (max-width: 960px) {
