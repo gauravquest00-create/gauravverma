@@ -293,13 +293,17 @@ main {
 }
 
 .footer-watermark-text {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
   font-family: 'Syne', var(--font-display), sans-serif;
   font-weight: 800;
-  font-size: clamp(2.15rem, 10.6vw, 10.2rem);
-  line-height: 0.94;
-  letter-spacing: 0.04em;
+  font-size: clamp(1.1rem, 7.6vw, 8.2rem);
+  line-height: 0.98;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(59, 130, 246, 0.03) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(59, 130, 246, 0.04) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -354,11 +358,15 @@ main {
 
 @media (max-width: 640px) {
   .footer-watermark-wrap {
-    padding: 16px 12px 34px;
+    padding: 16px 10px 32px;
     gap: 8px;
   }
+  .footer-watermark-text {
+    font-size: clamp(1.05rem, 7.1vw, 2.2rem);
+    letter-spacing: 0.015em;
+  }
   .footer-wave-wrap {
-    height: 28px;
+    height: 26px;
   }
 }
 

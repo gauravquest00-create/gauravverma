@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import type { UploadApiOptions } from 'cloudinary';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary';
 import { env } from '../config/env';
 
@@ -31,7 +32,7 @@ export async function uploadBuffer(
   if (isCloudinaryConfigured) {
     const folder = `${env.cloudinary.folder}/${options.subfolder}`;
     return new Promise((resolve, reject) => {
-      const uploadOpts: Record<string, unknown> = {
+      const uploadOpts: UploadApiOptions = {
         folder,
         resource_type: options.resourceType,
         access_mode: 'public',
